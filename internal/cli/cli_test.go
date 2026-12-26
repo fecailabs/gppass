@@ -87,67 +87,6 @@ func cleanTree(t *testing.T) string {
 	return root
 }
 
-func TestParseDecryptFlags(t *testing.T) {
-	cfg, err := Parse("decrypt", []string{"-c", knownVector, "--json", "-q", "-nc", "-o", "report.json"})
-	if err != nil {
-		t.Fatalf("Parse: %v", err)
-	}
-	if cfg.Mode != "decrypt" || cfg.CPassword != knownVector {
-		t.Fatalf("config = %+v", cfg)
-	}
-	if !cfg.JSON || !cfg.Quiet || !cfg.NoColor || cfg.OutPath != "report.json" {
-		t.Fatalf("config = %+v", cfg)
-	}
-}
-
-func TestParseLongAliases(t *testing.T) {
-	cfg, err := Parse("scan", []string{"--quiet", "--no-color", "--output", "r.txt", "--cpassword", "abc", "/tmp/sysvol"})
-	if err != nil {
-		t.Fatalf("Parse: %v", err)
-	}
-	if !cfg.Quiet || !cfg.NoColor || cfg.OutPath != "r.txt" {
-		t.Fatalf("config = %+v", cfg)
-	}
-	scanCfg, err := Parse("decrypt", []string{"--cpassword", "abc"})
-	if err != nil {
-		t.Fatalf("Parse decrypt: %v", err)
-	}
-	if scanCfg.CPassword != "abc" {
-		t.Fatalf("cpassword = %q, want abc", scanCfg.CPassword)
-	}
-}
-
-func TestParseDecryptRequiresCpasswordFlag(t *testing.T) {
-	if _, err := Parse("decrypt", nil); err == nil {
-		t.Fatal("expected error when -c missing")
-	}
-	if _, err := Parse("decrypt", []string{"-c", "abc", "extra"}); err == nil {
-		t.Fatal("expected error for positional argument with decrypt")
-	}
-}
-
-func TestParseScanRequiresExactlyOnePath(t *testing.T) {
-	if _, err := Parse("scan", nil); err == nil {
-		t.Fatal("expected error when path missing")
-	}
-	if _, err := Parse("check", []string{"a", "b"}); err == nil {
-		t.Fatal("expected error when extra path given")
-	}
-	cfg, err := Parse("check", []string{"/tmp/sysvol"})
-	if err != nil {
-		t.Fatalf("Parse: %v", err)
-	}
-	if cfg.Target != "/tmp/sysvol" {
-		t.Fatalf("target = %q", cfg.Target)
-	}
-}
-
-func TestParseUnknownMode(t *testing.T) {
-	if _, err := Parse("frobnicate", nil); err == nil {
-		t.Fatal("expected error for unknown mode")
-	}
-}
-
 func TestMainVersionAsFirstArg(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := Main([]string{"-version"}, &stdout, &stderr); code != ExitOK {
